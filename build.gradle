@@ -3,8 +3,8 @@ plugins {
 }
 
 allprojects {
-    group = 'com.ejemplo'
-    version = '1.0.0'
+    group = 'com.segurohogar'
+    version = '0.0.1-SNAPSHOT'
 
     repositories {
         mavenCentral()
