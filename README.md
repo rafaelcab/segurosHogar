@@ -20,7 +20,7 @@ No hace falta instalar Gradle manualmente porque el proyecto incluye el wrapper 
 Abre PowerShell y ejecuta:
 
 ```powershell
-git clone <URL-DEL-REPOSITORIO>
+git clone https://github.com/rafaelcab/segurosHogar.git
 Set-Location .\seguroHogar-App
 ```
 
