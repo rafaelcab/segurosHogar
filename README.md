@@ -206,16 +206,72 @@ Para trabajar con el proyecto desde PowerShell:
 3. Arrancar el modulo que necesites con `bootRun`.
 4. Si levantas los dos modulos a la vez, backend quedara en `8080` y frontend en `8081`.
 
-## Estado actual del proyecto
+## Alcance del proyecto
 
-En este momento, la base multimodulo esta operativa:
+Cuenta con una serie de requisitos que se deben de cumplir:
+1. Creacion de un nuevo parte.
+2. Formulario para introduccir todo los datos, las preguntas deben de cambiar segun el tipo de indicente.
+3. Poder adjuntar fotos de las evidencias y se debera guiar al usuario sobre que fotos/evindencias  deben de aportar (requisitos de las fotos cambian)
+4. Podra consultar el estado de la solicitud
+### Diferentes tipos de problemas:
+1. Rotura de cristal o ventana
+2. Avería en el baño
+3. Rotura de mampara
+4. Rotura de vitrocerámica
+5. Daños por inundación / fuga de agua
+6. Incendio / daños por humo o fuego
 
-- la raiz reconoce ambos subproyectos
-- el build conjunto desde la raiz funciona
-- cada modulo se construye como aplicacion Spring Boot independiente
-
-Tambien conviene tener en cuenta que:
-
-- los dos modulos son aplicaciones separadas, no un unico ejecutable
-- los puertos ya estan separados para permitir la ejecucion simultanea de ambos modulos
-- la mayor parte de la logica funcional todavia parece estar en fase inicial de esqueleto
+#### Formulario campos comunes:
+    Campos comunes del formulario
+    Tipo de incidente
+    Fecha y hora
+    Dirección
+    Descripción
+    Elemento dañado
+    Fotografías
+    Datos de contacto
+    Observaciones
+#### Campos especificos por tipo:
+1. Rotura de cristal o ventana
+    Tipo de cristal
+    Ubicación (ventana, puerta, balcón, etc.)
+    Tamaño aproximado
+    ¿Está totalmente roto o agrietado?
+    ¿Hay riesgo de caída o cortes?
+2. Avería en el baño
+    Tipo de sanitario (WC, lavabo, ducha, bañera)
+    Tipo de problema:
+        Fuga de agua
+        Atasco
+        Rotura
+        Mal funcionamiento
+    ¿El agua sigue corriendo? (Sí/No)
+    ¿Se puede usar el sanitario? (Sí/No)
+    Nivel de urgencia (bajo / medio / alto)
+    Zona afectada (baño principal, secundario…)
+3. Rotura de mampara
+    Tipo de mampara (corredera, abatible, fija)
+    Material
+    ¿La puerta sigue funcionando?
+    ¿Cristal templado fragmentado?
+    ¿Impide usar ducha o baño?
+4. Rotura de vitrocerámica
+    Marca/modelo
+    Número de fuegos afectados
+    Tipo de daño (grieta, rotura, no funciona)
+    ¿Funciona parcialmente?
+    ¿Se produjo por golpe o por uso?
+5. Daños por inundación / fuga de agua
+    Origen del agua
+    Zona afectada
+    Tiempo estimado con fuga
+    Elementos dañados
+    ¿Sigue saliendo agua?
+    ¿Se ha cortado el suministro?
+6. Incendio / daños por humo o fuego
+    Zona donde se originó
+    Elemento que provocó el incidente
+    Daños visibles
+    ¿Hay mobiliario/electrodomésticos afectados?
+    ¿Solo humo o también fuego?
+    ¿Han intervenido bomberos?
