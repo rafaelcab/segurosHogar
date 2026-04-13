@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>SegurosHogar - Paso 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --bg:#f6f8fb; --surface:#fff; --text:#172033; --muted:#5c667a; --line:#d8dfec; --primary:#0f5bd8; --danger:#b42318; --shadow:0 18px 45px rgba(15,23,42,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'Inter',sans-serif; color:var(--text); background:radial-gradient(circle at top left, rgba(15,91,216,.12), transparent 28%), var(--bg); }
+    h1,h2,h3,.brand { font-family:'Manrope',sans-serif; }
+    .material-symbols-outlined { font-variation-settings:'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 24; vertical-align:middle; }
+    nav { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:1rem 1.5rem; background:rgba(246,248,251,.9); backdrop-filter:blur(12px); border-bottom:1px solid rgba(216,223,236,.8); }
+    .brand { color:var(--primary); font-size:1.25rem; font-weight:800; letter-spacing:-.04em; }
+    main { max-width:1120px; margin:0 auto; padding:2rem 1.25rem 3rem; }
+    .progress { display:flex; justify-content:center; align-items:center; gap:.75rem; margin-bottom:2rem; flex-wrap:wrap; }
+    .progress-step { display:flex; align-items:center; gap:.55rem; }
+    .progress-dot { width:2rem; height:2rem; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; background:var(--primary); color:#fff; font-size:.8rem; font-weight:700; }
+    .progress-dot.done { background:#d7e5ff; color:var(--primary); }
+    .progress-dot.pending { background:#dbe2f0; color:var(--muted); }
+    .progress-line { width:2.6rem; height:1px; background:#cad4e7; }
+    .hero { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:1.2rem; align-items:stretch; margin-bottom:1.6rem; }
+    .hero-copy,.hero-card { background:var(--surface); border-radius:1rem; box-shadow:var(--shadow); padding:1.5rem; }
+    .hero-copy h1 { margin:0 0 .8rem; font-size:clamp(2rem, 4vw, 2.8rem); letter-spacing:-.05em; }
+    .hero-copy p { margin:0; color:var(--muted); line-height:1.7; }
+    .hero-card { background:linear-gradient(145deg, #eff5ff, #fff); border:1px solid rgba(15,91,216,.12); display:flex; flex-direction:column; gap:.9rem; }
+    .hero-card .chip { display:inline-flex; align-items:center; gap:.45rem; width:fit-content; padding:.45rem .75rem; border-radius:999px; background:#dfeaff; color:var(--primary); font-size:.82rem; font-weight:700; }
+    .hero-card h2 { margin:0; font-size:1.15rem; }
+    .hero-card p { margin:0; color:var(--muted); line-height:1.65; }
+    form { display:grid; gap:1.5rem; }
+    .panel { background:var(--surface); border-radius:1rem; box-shadow:var(--shadow); padding:1.5rem; }
+    .panel h2 { margin:0 0 .35rem; font-size:1.15rem; }
+    .panel-intro { margin:0 0 1.3rem; color:var(--muted); line-height:1.65; }
+    .grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1rem 1.1rem; }
+    .field { display:flex; flex-direction:column; gap:.45rem; }
+    .field.full { grid-column:1 / -1; }
+    .field label { font-size:.92rem; font-weight:600; }
+    .field small { color:var(--muted); line-height:1.5; }
+    .control,.field textarea,.field select { width:100%; border:1px solid var(--line); border-radius:.85rem; padding:.9rem .95rem; font:inherit; color:var(--text); background:#fff; transition:border-color .18s ease, box-shadow .18s ease; }
+    .field textarea { min-height:130px; resize:vertical; }
+    .control:focus,.field textarea:focus,.field select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 4px rgba(15,91,216,.12); }
+    .radio-row { display:flex; gap:.75rem; flex-wrap:wrap; }
+    .radio-pill { display:inline-flex; align-items:center; gap:.45rem; padding:.75rem .95rem; border:1px solid var(--line); border-radius:999px; background:#fff; }
+    .error { color:var(--danger); font-size:.86rem; line-height:1.45; }
+    .actions { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; background:var(--surface); border-radius:1rem; box-shadow:var(--shadow); padding:1.25rem 1.4rem; }
+    .actions-copy { color:var(--muted); line-height:1.6; display:flex; align-items:center; gap:.75rem; max-width:680px; }
+    .actions-buttons { display:flex; gap:.75rem; flex-wrap:wrap; }
+    .btn { border:0; border-radius:.85rem; padding:.95rem 1.3rem; font-weight:600; font-family:inherit; cursor:pointer; text-decoration:none; }
+    .btn-secondary { background:#edf1f7; color:var(--text); }
+    .btn-primary { background:var(--primary); color:#fff; min-width:11rem; }
+    .support { margin-top:1rem; padding:1.6rem; border-radius:1rem; background:linear-gradient(135deg, #123c93 0%, #0f5bd8 100%); color:#fff; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr); gap:1.5rem; align-items:center; box-shadow:var(--shadow); }
+    .support p { opacity:.92; line-height:1.7; margin-bottom:1rem; }
+    .support-buttons { display:flex; gap:.75rem; flex-wrap:wrap; }
+    .support-buttons button { border:1px solid rgba(255,255,255,.3); border-radius:999px; background:rgba(255,255,255,.12); color:#fff; padding:.8rem 1rem; font-family:inherit; font-weight:600; }
+    .support-visual { min-height:180px; border-radius:1rem; background:radial-gradient(circle at 20% 20%, rgba(255,255,255,.26), transparent 30%), radial-gradient(circle at 80% 30%, rgba(255,255,255,.18), transparent 28%), linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); display:flex; align-items:center; justify-content:center; font-size:4rem; color:rgba(255,255,255,.75); }
+    @media (max-width:920px) { .hero { grid-template-columns:1fr; } .grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .support { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">SegurosHogar</div>
+    <a class="btn btn-secondary" th:href="@{/formulario/paso-1(tipo=${tipo})}">Volver al paso 1</a>
+  </nav>
+
+  <main>
+    <div class="progress">
+      <div class="progress-step"><span class="progress-dot done">1</span><span>Seleccion</span></div>
+      <div class="progress-line"></div>
+      <div class="progress-step"><span class="progress-dot">2</span><span>Detalles</span></div>
+      <div class="progress-line"></div>
+      <div class="progress-step"><span class="progress-dot pending">3</span><span>Fotos</span></div>
+    </div>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Paso 2: detalles del incidente</h1>
+        <p>Completa los datos generales y las preguntas especificas del tipo seleccionado. La validacion final se hace en backend y cualquier error se mostrara en esta misma pantalla.</p>
+      </div>
+      <aside class="hero-card">
+        <span class="chip"><span class="material-symbols-outlined" th:text="${tipoSeleccionado.icon}">task</span>Tipo seleccionado</span>
+        <h2 th:text="${tipoSeleccionado.title}">Tipo de incidente</h2>
+        <p th:text="${tipoSeleccionado.description}">Descripcion del tipo.</p>
+      </aside>
+    </section>
+
+    <form method="post" th:action="@{/formulario/paso-2}">
+      <input name="tipoIncidente" th:value="${tipo}" type="hidden"/>
+      <input name="parteId" th:if="${parteId != null}" th:value="${parteId}" type="hidden"/>
+
+      <section class="panel">
+        <h2>Informacion general</h2>
+        <p class="panel-intro">Estos campos son comunes a todos los tipos de parte definidos en el alcance.</p>
+        <div class="grid">
+          <div class="field" th:classappend="${field.inputType == 'TEXTAREA'} ? ' full'" th:each="field : ${commonFields}" th:with="fieldName=${field.code}, fieldValue=${formValues[fieldName]}, fieldError=${fieldErrors[field.code]}">
+            <label th:for="${fieldName}"><span th:text="${field.label}">Campo</span><span th:if="${field.required}">*</span></label>
+            <small th:if="${field.helpText != null}" th:text="${field.helpText}">Ayuda</small>
+            <th:block th:switch="${field.inputType}">
+              <input class="control" th:case="'TEXT'" th:id="${fieldName}" th:name="${fieldName}" th:placeholder="${field.placeholder}" type="text" th:value="${fieldValue}"/>
+              <input class="control" th:case="'DATE'" th:id="${fieldName}" th:name="${fieldName}" type="date" th:value="${fieldValue}"/>
+              <input class="control" th:case="'TIME'" th:id="${fieldName}" th:name="${fieldName}" type="time" th:value="${fieldValue}"/>
+              <textarea th:case="'TEXTAREA'" th:id="${fieldName}" th:name="${fieldName}" th:placeholder="${field.placeholder}" th:text="${fieldValue}"></textarea>
+            </th:block>
+            <div class="error" th:if="${fieldError != null}" th:text="${fieldError}">Error</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Preguntas especificas</h2>
+        <p class="panel-intro">Estas preguntas dependen del tipo de incidente seleccionado en el paso 1.</p>
+        <div class="grid">
+          <div class="field" th:classappend="${field.inputType == 'TEXTAREA'} ? ' full'" th:each="field : ${specificFields}" th:with="fieldName=${'spec__' + field.code}, fieldValue=${formValues[fieldName]}, fieldError=${fieldErrors[field.code]}">
+            <label th:for="${fieldName}"><span th:text="${field.label}">Campo</span><span th:if="${field.required}">*</span></label>
+            <small th:if="${field.helpText != null}" th:text="${field.helpText}">Ayuda</small>
+            <th:block th:switch="${field.inputType}">
+              <input class="control" th:case="'TEXT'" th:id="${fieldName}" th:name="${fieldName}" th:placeholder="${field.placeholder}" type="text" th:value="${fieldValue}"/>
+              <input class="control" th:case="'NUMBER'" th:id="${fieldName}" th:name="${fieldName}" th:placeholder="${field.placeholder}" type="number" th:value="${fieldValue}"/>
+              <textarea th:case="'TEXTAREA'" th:id="${fieldName}" th:name="${fieldName}" th:placeholder="${field.placeholder}" th:text="${fieldValue}"></textarea>
+              <select th:case="'SELECT'" th:id="${fieldName}" th:name="${fieldName}">
+                <option value="">Selecciona una opcion</option>
+                <option th:each="option : ${field.options}" th:selected="${fieldValue == option.value}" th:text="${option.label}" th:value="${option.value}">Opcion</option>
+              </select>
+              <div class="radio-row" th:case="'BOOLEAN'">
+                <label class="radio-pill"><input th:checked="${fieldValue == 'true'}" th:name="${fieldName}" type="radio" value="true"/><span>Si</span></label>
+                <label class="radio-pill"><input th:checked="${fieldValue == 'false'}" th:name="${fieldName}" type="radio" value="false"/><span>No</span></label>
+              </div>
+            </th:block>
+            <div class="error" th:if="${fieldError != null}" th:text="${fieldError}">Error</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <div class="actions-copy"><span class="material-symbols-outlined">info</span><span>Guarda este paso para crear o actualizar el parte. Si todo esta correcto, pasaras al paso 3 para adjuntar las imagenes.</span></div>
+        <div class="actions-buttons">
+          <a class="btn btn-secondary" th:href="@{/formulario/paso-1(tipo=${tipo})}">Atras</a>
+          <button class="btn btn-primary" type="submit">Guardar y continuar</button>
+        </div>
+      </div>
+    </form>
+
+    <section class="support" aria-label="Ayuda visual">
+      <div>
+        <h2>Necesitas ayuda inmediata</h2>
+        <p>Este bloque permanece como apoyo visual. No ejecuta llamadas ni integra canales de ayuda.</p>
+        <div class="support-buttons">
+          <button type="button">Llamar ahora</button>
+          <button type="button">Chat de soporte</button>
+        </div>
+      </div>
+      <div aria-hidden="true" class="support-visual"><span class="material-symbols-outlined" style="font-size:inherit;">home_health</span></div>
+    </section>
+  </main>
+</body>
+</html>

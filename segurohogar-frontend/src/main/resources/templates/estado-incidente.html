@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Estado del incidente - SegurosHogar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --background:#f8f9fa;
+      --on-surface:#191c1d;
+      --on-surface-variant:#434655;
+      --surface:#ffffff;
+      --surface-soft:#f3f4f5;
+      --surface-muted:#e7e8e9;
+      --outline:#c3c6d7;
+      --primary:#004ac6;
+      --primary-soft:#2563eb;
+      --primary-tint:#dbe7ff;
+      --success:#166534;
+      --warning:#9a3412;
+      --danger:#b42318;
+    }
+    body {
+      font-family:'Inter',sans-serif;
+      background:var(--background);
+      color:var(--on-surface);
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      -webkit-font-smoothing:antialiased;
+    }
+    h1,h2,h3,.brand { font-family:'Manrope',sans-serif; }
+    a { text-decoration:none; color:inherit; }
+    .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; }
+    header {
+      position:fixed;
+      top:0;
+      width:100%;
+      z-index:50;
+      background:rgba(255,255,255,.84);
+      backdrop-filter:blur(20px);
+      box-shadow:0 1px 3px rgba(0,0,0,.08);
+      height:64px;
+    }
+    .header-inner {
+      max-width:1200px;
+      margin:0 auto;
+      height:64px;
+      padding:0 1.5rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+    }
+    .brand { color:#1d4ed8; font-size:1.25rem; font-weight:700; letter-spacing:-.02em; }
+    nav { display:flex; align-items:center; gap:1.5rem; }
+    nav a { color:#475569; font-size:.92rem; }
+    nav a.active { color:#1d4ed8; font-weight:600; border-bottom:2px solid #1d4ed8; padding-bottom:4px; }
+    main {
+      width:100%;
+      max-width:1200px;
+      margin:0 auto;
+      padding:6rem 1.5rem 3rem;
+      flex:1;
+    }
+    .back-link {
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      color:var(--primary);
+      font-weight:600;
+      margin-bottom:1.5rem;
+    }
+    .hero {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:1.5rem;
+      margin-bottom:2rem;
+    }
+    .hero-card, .type-card, .timeline-card, .summary-card, .info-card, .gallery-card, .empty-gallery {
+      background:var(--surface);
+      border-radius:1rem;
+      box-shadow:0 12px 32px rgba(25,28,29,.06);
+    }
+    .hero-card {
+      padding:2rem;
+      background:linear-gradient(135deg, #004ac6 0%, #2563eb 100%);
+      color:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero-card::after {
+      content:"";
+      position:absolute;
+      inset:auto -60px -80px auto;
+      width:220px;
+      height:220px;
+      border-radius:9999px;
+      background:rgba(255,255,255,.10);
+      filter:blur(18px);
+    }
+    .ref-label {
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-size:.76rem;
+      font-weight:700;
+      opacity:.84;
+      margin-bottom:.85rem;
+    }
+    .hero-card h1 {
+      font-size:clamp(2rem, 4vw, 3rem);
+      line-height:1.08;
+      margin-bottom:.65rem;
+    }
+    .hero-card p {
+      max-width:720px;
+      line-height:1.65;
+      color:rgba(255,255,255,.88);
+    }
+    .hero-meta {
+      display:flex;
+      flex-wrap:wrap;
+      gap:.9rem;
+      margin-top:1.25rem;
+      color:rgba(255,255,255,.92);
+      font-size:.88rem;
+    }
+    .hero-meta span {
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      background:rgba(255,255,255,.12);
+      padding:.45rem .75rem;
+      border-radius:9999px;
+    }
+    .type-card {
+      padding:1.5rem;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      background:var(--surface-soft);
+    }
+    .type-icon {
+      width:56px;
+      height:56px;
+      border-radius:9999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--primary-tint);
+      color:var(--primary);
+      flex-shrink:0;
+    }
+    .type-label { color:var(--on-surface-variant); font-size:.82rem; margin-bottom:.2rem; }
+    .type-value { font-weight:700; }
+    .state-badge {
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.38rem .75rem;
+      border-radius:9999px;
+      font-size:.76rem;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      margin-top:.9rem;
+      background:#e8eefc;
+      color:#1d4ed8;
+    }
+    .state-badge.waiting { background:#fff4e8; color:var(--warning); }
+    .state-badge.review { background:#ecebff; color:#394c84; }
+    .state-badge.done { background:#dcfce7; color:var(--success); }
+    .timeline-card, .summary-card, .info-card, .gallery-card, .empty-gallery { padding:1.75rem; }
+    .timeline-card h2, .summary-card h2, .info-card h2, .gallery-card h2, .empty-gallery h2 {
+      font-size:1.15rem;
+      margin-bottom:1.5rem;
+    }
+    .timeline-rail {
+      position:relative;
+      padding-top:.5rem;
+    }
+    .timeline-line-bg, .timeline-line-fill {
+      position:absolute;
+      top:28px;
+      left:28px;
+      right:28px;
+      height:3px;
+      border-radius:9999px;
+    }
+    .timeline-line-bg { background:var(--surface-muted); }
+    .timeline-line-fill {
+      background:linear-gradient(90deg, #004ac6, #2563eb);
+      right:auto;
+      width:0;
+      transition:width .25s ease;
+    }
+    .timeline-steps {
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:1rem;
+    }
+    .timeline-step {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:.8rem;
+      text-align:center;
+    }
+    .step-dot {
+      width:56px;
+      height:56px;
+      border-radius:9999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#e5e7eb;
+      color:#6b7280;
+      border:6px solid #fff;
+      box-shadow:0 8px 18px rgba(25,28,29,.08);
+    }
+    .step-dot.done { background:var(--primary); color:#fff; }
+    .step-dot.active {
+      background:var(--primary-soft);
+      color:#fff;
+      outline:10px solid rgba(37,99,235,.12);
+    }
+    .step-label { font-weight:700; font-size:.92rem; }
+    .step-label.pending { color:#6b7280; }
+    .step-label.active { color:var(--primary); }
+    .layout {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:1.5rem;
+      margin-top:1.5rem;
+    }
+    .stack { display:grid; gap:1.5rem; }
+    .summary-grid, .info-grid {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:1.2rem 1.5rem;
+    }
+    .summary-item dt, .info-item dt {
+      font-size:.8rem;
+      color:var(--on-surface-variant);
+      margin-bottom:.35rem;
+    }
+    .summary-item dd, .info-item dd {
+      font-size:.97rem;
+      font-weight:600;
+      line-height:1.55;
+    }
+    .summary-item.full, .info-item.full { grid-column:1 / -1; }
+    .severity-pill {
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      padding:.4rem .75rem;
+      border-radius:9999px;
+      background:#fef2f2;
+      color:var(--danger);
+      font-weight:700;
+    }
+    .severity-pill.media { background:#fff7ed; color:var(--warning); }
+    .severity-pill.baja { background:#ecfdf3; color:var(--success); }
+    .gallery-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+      margin-bottom:1.2rem;
+    }
+    .gallery-count {
+      font-size:.8rem;
+      font-weight:700;
+      color:var(--on-surface-variant);
+      background:var(--surface-soft);
+      padding:.35rem .7rem;
+      border-radius:9999px;
+    }
+    .gallery-grid {
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:1rem;
+    }
+    .gallery-item {
+      background:var(--surface-soft);
+      border-radius:.9rem;
+      overflow:hidden;
+      border:1px solid rgba(195,198,215,.55);
+    }
+    .gallery-item img {
+      width:100%;
+      aspect-ratio:1 / 1;
+      object-fit:cover;
+      display:block;
+    }
+    .gallery-caption {
+      padding:.85rem .9rem;
+      font-size:.85rem;
+      color:var(--on-surface-variant);
+      line-height:1.45;
+      word-break:break-word;
+    }
+    .empty-gallery {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:.8rem;
+      text-align:center;
+      min-height:280px;
+      color:var(--on-surface-variant);
+    }
+    .empty-gallery .material-symbols-outlined {
+      font-size:2.25rem;
+      color:var(--primary);
+    }
+    footer {
+      border-top:1px solid #e2e8f0;
+      background:#f8fafc;
+      padding:1.5rem 0;
+    }
+    .footer-inner {
+      max-width:1200px;
+      margin:0 auto;
+      padding:0 1.5rem;
+      display:flex;
+      flex-direction:column;
+      gap:.85rem;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .footer-copy { font-size:.78rem; color:#64748b; }
+    .footer-links { display:flex; gap:1rem; flex-wrap:wrap; }
+    .footer-links a { color:#64748b; font-size:.78rem; }
+    @media (min-width:768px) {
+      .hero { grid-template-columns:minmax(0, 2fr) minmax(280px, 1fr); align-items:stretch; }
+      .summary-grid, .info-grid { grid-template-columns:repeat(2, 1fr); }
+      .footer-inner { flex-direction:row; }
+    }
+    @media (min-width:1024px) {
+      .layout { grid-template-columns:minmax(0, 1.4fr) minmax(360px, .9fr); align-items:start; }
+    }
+    @media (max-width:767px) {
+      nav { display:none; }
+      .timeline-line-bg, .timeline-line-fill { display:none; }
+      .timeline-steps { grid-template-columns:1fr; gap:1.25rem; }
+      .timeline-step { flex-direction:row; text-align:left; align-items:center; }
+      .gallery-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">SegurosHogar</div>
+    <nav>
+      <a th:href="@{/dashboard}">Panel</a>
+      <a th:href="@{/formulario/paso-1}">Nuevo parte</a>
+      <a class="active" th:href="@{/estado-incidente/{id}(id=${claim.id})}">Mis partes</a>
+      <a href="#">Ayuda</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <a class="back-link" th:href="@{/dashboard}">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Volver al panel
+  </a>
+
+  <section class="hero">
+    <div class="hero-card">
+      <p class="ref-label" th:text="'Referencia ' + ${claim.referencia}">Referencia INC-000001</p>
+      <h1 th:text="${claim.tituloTipo}">Danos por inundacion o fuga de agua</h1>
+      <p th:text="${claim.descripcion}">Descripcion del usuario.</p>
+      <div class="hero-meta">
+        <span><span class="material-symbols-outlined">calendar_today</span><span th:text="${claim.fechaSuceso}">2026-04-13</span></span>
+        <span><span class="material-symbols-outlined">schedule</span><span th:text="${claim.horaSuceso}">10:15:00</span></span>
+        <span><span class="material-symbols-outlined">place</span><span th:text="${claim.direccion}">Calle Mayor 12</span></span>
+      </div>
+      <span class="state-badge"
+            th:classappend="${claim.estadoIncidente.code == 'PENDIENTE_VALIDACION'} ? ' waiting' :
+                            (${claim.estadoIncidente.code == 'EN_REVISION'} ? ' review' :
+                            (${claim.estadoIncidente.code == 'RESUELTO'} ? ' done' : ''))">
+        <span class="material-symbols-outlined">radio_button_checked</span>
+        <span th:text="${claim.estadoIncidente.label}">Enviado</span>
+      </span>
+    </div>
+
+    <aside class="type-card">
+      <div class="type-icon">
+        <span class="material-symbols-outlined" th:text="${claim.tipoIncidente == 'ROTURA_CRISTAL_VENTANA'} ? 'window' :
+                                                          (${claim.tipoIncidente == 'AVERIA_BANO'} ? 'plumbing' :
+                                                          (${claim.tipoIncidente == 'ROTURA_MAMPARA'} ? 'shower' :
+                                                          (${claim.tipoIncidente == 'ROTURA_VITROCERAMICA'} ? 'cooking' :
+                                                          (${claim.tipoIncidente == 'INUNDACION_FUGA_AGUA'} ? 'flood' : 'local_fire_department'))))">home_repair_service</span>
+      </div>
+      <div>
+        <p class="type-label">Tipo de incidencia</p>
+        <p class="type-value" th:text="${claim.tituloTipo}">Tipo de incidencia</p>
+        <p class="type-label" style="margin-top:.7rem;">Estado actual</p>
+        <p class="type-value" th:text="${claim.estadoIncidente.label}">Enviado</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="timeline-card">
+    <h2>Estado del incidente</h2>
+    <div class="timeline-rail">
+      <div class="timeline-line-bg"></div>
+      <div class="timeline-line-fill" th:style="'width:' + ${timelineFillPercent} + '%'"></div>
+      <div class="timeline-steps">
+        <div class="timeline-step" th:each="step : ${claim.timelineSteps}">
+          <div class="step-dot" th:classappend="' ' + ${step.visualState}">
+            <span class="material-symbols-outlined"
+                  th:text="${step.visualState == 'done'} ? 'check' :
+                           (${step.visualState == 'active'} ? 'pending' : 'radio_button_unchecked')">check</span>
+          </div>
+          <div>
+            <p class="step-label" th:classappend="' ' + ${step.visualState}" th:text="${step.label}">Enviado</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="layout">
+    <div class="stack">
+      <article class="summary-card">
+        <h2>Resumen de la incidencia</h2>
+        <dl class="summary-grid">
+          <div class="summary-item">
+            <dt>Fecha de ocurrencia</dt>
+            <dd th:text="${claim.fechaSuceso}">2026-04-13</dd>
+          </div>
+          <div class="summary-item">
+            <dt>Ubicacion en la propiedad</dt>
+            <dd th:text="${claim.ubicacionEnPropiedad}">Salon</dd>
+          </div>
+          <div class="summary-item">
+            <dt>Gravedad estimada</dt>
+            <dd>
+              <span class="severity-pill"
+                    th:classappend="${claim.gravedadEstimada.code == 'MEDIA'} ? ' media' :
+                                    (${claim.gravedadEstimada.code == 'BAJA'} ? ' baja' : '')"
+                    th:text="${claim.gravedadEstimada.label}">Alta</span>
+            </dd>
+          </div>
+          <div class="summary-item">
+            <dt>Nivel de urgencia</dt>
+            <dd th:text="${claim.nivelUrgencia.label}">Inmediata</dd>
+          </div>
+          <div class="summary-item full">
+            <dt>Descripcion del usuario</dt>
+            <dd th:text="${claim.descripcion}">Descripcion del usuario</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="info-card">
+        <h2>Informacion general del parte</h2>
+        <dl class="info-grid">
+          <div class="info-item">
+            <dt>Referencia</dt>
+            <dd th:text="${claim.referencia}">INC-000001</dd>
+          </div>
+          <div class="info-item">
+            <dt>Elemento danado</dt>
+            <dd th:text="${claim.elementoDanado}">Suelo</dd>
+          </div>
+          <div class="info-item full">
+            <dt>Direccion</dt>
+            <dd th:text="${claim.direccion}">Calle Mayor 12</dd>
+          </div>
+          <div class="info-item">
+            <dt>Contacto</dt>
+            <dd th:text="${claim.nombreContacto}">Ana Perez</dd>
+          </div>
+          <div class="info-item">
+            <dt>Telefono</dt>
+            <dd th:text="${claim.telefonoContacto}">+34600000000</dd>
+          </div>
+          <div class="info-item full" th:if="${claim.observaciones != null and !#strings.isEmpty(claim.observaciones)}">
+            <dt>Observaciones</dt>
+            <dd th:text="${claim.observaciones}">Observaciones</dd>
+          </div>
+        </dl>
+      </article>
+    </div>
+
+    <aside th:if="${hasEvidence}" class="gallery-card">
+      <div class="gallery-header">
+        <h2>Galeria de evidencias</h2>
+        <span class="gallery-count" th:text="${galleryCount} + ' archivos'">3 archivos</span>
+      </div>
+      <div class="gallery-grid">
+        <figure class="gallery-item" th:each="evidencia : ${claim.evidencias}">
+          <img th:alt="${evidencia.nombreOriginal}"
+               th:src="@{/estado-incidente/{parteId}/evidencias/{codigoVista}(parteId=${claim.id},codigoVista=${evidencia.codigoVista})}"/>
+          <figcaption class="gallery-caption" th:text="${evidencia.nombreOriginal}">general.jpg</figcaption>
+        </figure>
+      </div>
+    </aside>
+
+    <aside th:if="${!hasEvidence}" class="empty-gallery">
+      <span class="material-symbols-outlined">photo_library</span>
+      <h2>Galeria de evidencias</h2>
+      <p>Todavia no hay imagenes disponibles para este parte.</p>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p class="footer-copy">© 2026 SegurosHogar. Todos los derechos reservados.</p>
+    <div class="footer-links">
+      <a href="#">Politica de privacidad</a>
+      <a href="#">Terminos del servicio</a>
+      <a href="#">Contacto</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
